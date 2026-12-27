@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f4c81">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TMT Cards">
+  <title>Flashcards Traumatología</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">TMT</div>
+      <div class="brand-text">
+        <h1>Flashcards Traumatología</h1>
+        <small id="headerSub">Cargando banco…</small>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="icon-btn hidden" id="btnInstall" title="Instalar aplicación" aria-label="Instalar aplicación">⬇️</button>
+      <button class="icon-btn" id="btnTheme" title="Cambiar tema" aria-label="Cambiar tema">🌙</button>
+      <button class="icon-btn" id="btnAccount" title="Cuenta y respaldo" aria-label="Cuenta y respaldo">👤</button>
+    </div>
+  </header>
+
+  <div class="auth-banner" id="authBanner">
+    <div class="auth-info">
+      <span class="dot warn" id="syncDot"></span>
+      <span class="auth-label" id="syncLabel">Modo local</span>
+    </div>
+    <button class="auth-btn primary" id="btnGoogleQuick">Entrar con Google</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-view="study" role="tab">Estudiar</button>
+    <button class="tab" data-view="stats" role="tab">Progreso y Erradas</button>
+  </div>
+
+  <main id="viewStudy">
+    <section class="filters">
+      <div class="filter-row">
+        <div class="select-wrap">
+          <select id="selSegment" aria-label="Seleccionar segmento"></select>
+        </div>
+        <button class="icon-btn" id="btnSearchToggle" title="Buscar tema o palabra" aria-label="Buscar">🔎</button>
+      </div>
+      <input type="search" id="searchInput" class="search-input hidden" placeholder="Buscar por tema, patología o palabra clave…">
+      <div class="modes" id="modePills">
+        <button class="pill active" data-mode="all">Todas <span class="cnt" id="cntAll">0</span></button>
+        <button class="pill" data-mode="err">Erradas <span class="cnt" id="cntErr">0</span></button>
+        <button class="pill" data-mode="pending">Pendientes <span class="cnt" id="cntPend">0</span></button>
+        <button class="pill" data-mode="ok">Correctas <span class="cnt" id="cntOk">0</span></button>
+        <button class="pill" data-mode="flag">Marcadas <span class="cnt" id="cntFlag">0</span></button>
+      </div>
+      <div class="progress-meta">
+        <span id="poolInfo">0 preguntas en filtro</span>
+        <span id="streakInfo">Racha: 0</span>
+      </div>
+      <div class="bar"><span id="segProgressBar" style="width:0%"></span></div>
+    </section>
+
+    <section class="card" id="cardBox">
+      <div id="cardContent"></div>
+    </section>
+  </main>
+
+  <main id="viewStats" class="hidden">
+    <div class="kpi-grid">
+      <div class="kpi"><small>Total Banco</small><strong id="kpiTotal">0</strong></div>
+      <div class="kpi"><small>Respondidas</small><strong id="kpiAns">0</strong></div>
+      <div class="kpi"><small>Precisión</small><strong id="kpiAcc">0%</strong></div>
+      <div class="kpi"><small>Erradas Activas</small><strong id="kpiErr">0</strong></div>
+    </div>
+    <section class="card">
+      <div class="section-title" style="margin-top:0">Avance por Subespecialidad</div>
+      <div class="sub-list" id="subBreakdown"></div>
+    </section>
+    <section class="card" style="margin-top:12px">
+      <div class="section-title" style="margin-top:0">Preguntas Erradas Recientes</div>
+      <div class="err-list" id="errList"></div>
+    </section>
+    <div class="tip-box">
+      <strong>Sincronización individual:</strong> cada usuario que inicia sesión con Google obtiene su propio espacio privado en Firestore (`users/{uid}`) y su progreso se mantiene separado de los demás.
+    </div>
+  </main>
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <div class="bottom-inner">
+    <button class="btn btn-secondary" id="btnFlag" title="Marcar para repaso">☆ Marcar</button>
+    <button class="btn btn-secondary" id="btnReveal">Ver clave</button>
+    <button class="btn btn-primary" id="btnNext">Siguiente aleatoria →</button>
+  </div>
+</div>
+
+<!-- Account & Settings Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2>Cuenta y Respaldo</h2>
+    <div id="authArea"></div>
+    <p>Tu progreso se guarda en este dispositivo y, al iniciar sesión con Google, se sincroniza automáticamente en la nube por usuario.</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary hidden" id="btnInstallModal">Instalar app en Android / Chrome</button>
+      <button class="btn hidden" id="btnSyncNow">Sincronizar ahora</button>
+      <button class="btn" id="btnExportProgress">Exportar progreso (JSON)</button>
+      <button class="btn" id="btnImportProgress">Importar progreso (JSON)</button>
+      <input type="file" id="fileImportProgress" accept=".json" class="hidden">
+      <button class="btn" id="btnImportBank">Cargar banco actualizado (JSON/CSV)</button>
+      <input type="file" id="fileImportBank" accept=".json,.csv" class="hidden">
+      <button class="btn btn-danger" id="btnResetAsk">Reiniciar mi historial</button>
+      <div id="resetConfirmBox" class="hidden" style="padding:10px;border-radius:10px;background:var(--err-bg);border:1px solid var(--err-border);">
+        <p style="margin:0 0 8px;color:var(--err);font-weight:700;">¿Seguro que quieres borrar todas tus respuestas guardadas?</p>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-danger" id="btnResetConfirm" style="flex:1">Sí, borrar</button>
+          <button class="btn" id="btnResetCancel" style="flex:1">Cancelar</button>
+        </div>
+      </div>
+      <button class="btn" id="btnModalClose" style="margin-top:4px">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
