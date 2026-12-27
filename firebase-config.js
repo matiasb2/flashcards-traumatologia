@@ -4,12 +4,12 @@
 // Mientras estos valores sean de ejemplo ("YOUR_..."), la app funcionará en modo local offline.
 
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyACs7HbtxroZkWmMqzSp30h7FlNLUyiKQk",
+  authDomain: "flashcards-traumatologia.firebaseapp.com",
+  projectId: "flashcards-traumatologia",
+  storageBucket: "flashcards-traumatologia.firebasestorage.app",
+  messagingSenderId: "883425721463",
+  appId: "1:883425721463:web:e5aa224300578036ceda72"
 };
 
 export function isFirebaseConfigured() {
